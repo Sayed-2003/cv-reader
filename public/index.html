@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CV Matcher</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>CV Matcher</h1>
+      <p class="sub">Upload a CV and a job description. Get structured data + an AI match score.</p>
+    </header>
+
+    <form id="analyzeForm" class="card">
+      <div class="field">
+        <label for="cv">CV (PDF)</label>
+        <input type="file" id="cv" name="cv" accept="application/pdf" required />
+      </div>
+
+      <div class="field">
+        <label for="jobDescription">Job Description</label>
+        <textarea id="jobDescription" name="jobDescription" rows="8" placeholder="Paste the job description here..." required></textarea>
+      </div>
+
+      <button type="submit" id="submitBtn">Analyze</button>
+    </form>
+
+    <div id="errorBox" class="error hidden"></div>
+
+    <div id="loading" class="loading hidden">
+      <div class="spinner"></div>
+      <span>Analyzing CV against job description...</span>
+    </div>
+
+    <section id="results" class="results hidden">
+      <div class="card score-card">
+        <div class="score-ring">
+          <span id="scoreValue">0</span>
+          <span class="score-max">/100</span>
+        </div>
+        <div class="score-text">
+          <h2>Match Score</h2>
+          <p id="matchSummary"></p>
+        </div>
+      </div>
+
+      <div class="grid">
+        <div class="card">
+          <h3>Strengths</h3>
+          <ul id="strengthsList"></ul>
+        </div>
+        <div class="card">
+          <h3>Gaps</h3>
+          <ul id="gapsList"></ul>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Candidate</h3>
+        <div id="candidateInfo" class="candidate-info"></div>
+      </div>
+
+      <div class="card">
+        <h3>Skills</h3>
+        <div id="skillsList" class="skills"></div>
+      </div>
+
+      <div class="card">
+        <h3>Experience</h3>
+        <div id="experienceList"></div>
+      </div>
+
+      <div class="card">
+        <h3>Education</h3>
+        <div id="educationList"></div>
+      </div>
+    </section>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

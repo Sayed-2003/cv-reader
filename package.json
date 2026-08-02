@@ -1,0 +1,19 @@
+{
+  "name": "cv-matcher",
+  "version": "1.0.0",
+  "description": "Upload a CV, paste a job description, get structured data + a match score powered by Gemini.",
+  "main": "server.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "groq-sdk": "^0.9.1",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.1",
+    "multer": "^2.0.1",
+    "pdf-parse": "^1.1.1"
+  }
+}
