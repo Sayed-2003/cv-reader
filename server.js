@@ -15,9 +15,14 @@ if (!process.env.GROQ_API_KEY) {
 }
 
 const groq = new Groq({ apiKey: process.env.GROQ_API_KEY || "" });
+
+const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
+const MAX_CV_CHARS = 20000; // ~5000 words, plenty for any real CV
+const MAX_JOB_DESC_CHARS = 8000;
+
 const upload = multer({
   storage: multer.memoryStorage(),
-  limits: { fileSize: 10 * 1024 * 1024 }, // 10MB
+  limits: { fileSize: MAX_FILE_SIZE },
   fileFilter: (req, file, cb) => {
     if (file.mimetype !== "application/pdf") {
       return cb(new Error("Only PDF files are supported."));
@@ -96,14 +101,23 @@ app.post("/api/analyze", upload.single("cv"), async (req, res) => {
     if (!jobDescription) {
       return res.status(400).json({ error: "Job description is required." });
     }
+    if (jobDescription.length > MAX_JOB_DESC_CHARS) {
+      return res.status(400).json({
+        error: `Job description is too long (max ${MAX_JOB_DESC_CHARS} characters). Please trim it down.`,
+      });
+    }
 
     const pdfData = await pdfParse(req.file.buffer);
-    const cvText = pdfData.text.trim();
+    let cvText = pdfData.text.trim();
 
     if (!cvText) {
       return res.status(400).json({
         error: "Couldn't extract any text from that PDF. It may be a scanned image rather than a text-based PDF.",
       });
+    }
+
+    if (cvText.length > MAX_CV_CHARS) {
+      cvText = cvText.slice(0, MAX_CV_CHARS);
     }
 
     const completion = await groq.chat.completions.create({
@@ -136,6 +150,25 @@ app.post("/api/analyze", upload.single("cv"), async (req, res) => {
   }
 });
 
-app.listen(PORT, () => {
-  console.log(`CV Matcher running at http://localhost:${PORT}`);
+// Handles errors thrown by multer (oversized file, wrong file type) with clean JSON
+// instead of falling through to Express's default HTML error page.
+app.use((err, req, res, next) => {
+  if (err instanceof multer.MulterError) {
+    if (err.code === "LIMIT_FILE_SIZE") {
+      return res.status(400).json({ error: "File is too large. Max size is 10MB." });
+    }
+    return res.status(400).json({ error: err.message });
+  }
+  if (err) {
+    return res.status(400).json({ error: err.message || "Upload failed." });
+  }
+  next();
 });
+
+if (require.main === module) {
+  app.listen(PORT, () => {
+    console.log(`CV Matcher running at http://localhost:${PORT}`);
+  });
+}
+
+module.exports = app;

@@ -125,6 +125,10 @@ form.addEventListener("submit", async (e) => {
     showError("Please paste a job description.");
     return;
   }
+  if (jobDescription.length > 8000) {
+    showError("Job description is too long (max 8000 characters). Please trim it down.");
+    return;
+  }
 
   const formData = new FormData();
   formData.append("cv", cvInput.files[0]);

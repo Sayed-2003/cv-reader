@@ -42,6 +42,18 @@ Upload a CV (PDF), paste a job description, and get back:
 3. That text + the job description get sent to Groq (Llama 3.3 70B) with a prompt that forces a strict JSON schema (name, skills, experience, education, matchScore, matchSummary, strengths, gaps), using Groq's JSON mode for reliable output.
 4. The JSON is parsed and rendered directly in the UI — no framework, just DOM updates.
 
+## Testing
+
+Run the test suite (covers input validation on `/api/analyze` — missing file, missing job description, oversized job description, non-PDF rejection):
+```bash
+npm test
+```
+Uses Node's built-in test runner, no extra dependency needed.
+
+## License
+
+MIT — see [LICENSE](./LICENSE).
+
 ## Possible extensions (good for a CV/portfolio writeup)
 
 - Persist past analyses (SQLite/Postgres) so a user can compare multiple job descriptions against the same CV
